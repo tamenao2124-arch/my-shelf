@@ -1,4 +1,4 @@
-use client";
+"use client";
 
 import { Bell, Settings2 } from "lucide-react";
 import Link from "next/link";
