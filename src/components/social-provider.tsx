@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { deleteAccountWithPassword } from "@/lib/persistence/delete-account";
 import {
   applyComment,
   applyFollow,
@@ -92,6 +93,10 @@ type SocialContextValue = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (input: SignUpInput) => Promise<void>;
   signOut: () => Promise<void>;
+  deleteAccount: (input: {
+    password: string;
+    confirmPhrase: string;
+  }) => Promise<void>;
   updateProfile: (patch: ProfilePatch) => Promise<void>;
   uploadAvatar: (file: File) => Promise<string>;
 };
@@ -396,6 +401,30 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     applyHydrate(sessionFromDocument(document), document.snapshot);
   }, [applyHydrate, mode]);
 
+  const deleteAccount = useCallback(
+    async (input: { password: string; confirmPhrase: string }) => {
+      const me = requireUserId();
+      const email = session?.email;
+      if (!email) {
+        throw new Error("メールアドレスが取得できません。");
+      }
+      await deleteAccountWithPassword(mode, {
+        userId: me,
+        email,
+        password: input.password,
+        confirmPhrase: input.confirmPhrase,
+      });
+      if (mode === "supabase") {
+        const result = await hydrateSupabase();
+        applyHydrate(result.session, result.snapshot);
+        return;
+      }
+      const document = await loadLocalDocument();
+      applyHydrate(sessionFromDocument(document), document.snapshot);
+    },
+    [applyHydrate, mode, requireUserId, session?.email]
+  );
+
   const updateProfile = useCallback(
     async (patch: ProfilePatch) => {
       const me = requireUserId();
@@ -475,6 +504,7 @@ export function SocialProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signOut,
+      deleteAccount,
       updateProfile,
       uploadAvatar,
     }),
@@ -496,6 +526,7 @@ export function SocialProvider({ children }: { children: ReactNode }) {
       removeMyShelfItem,
       session,
       signIn,
+      deleteAccount,
       signOut,
       signUp,
       snapshot.comments,
