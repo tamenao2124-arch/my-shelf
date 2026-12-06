@@ -3,7 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleHelp, LogOut, Pencil, Shield, Smartphone, UserRound } from "lucide-react";
+import {
+  CircleHelp,
+  LogOut,
+  Pencil,
+  Shield,
+  Smartphone,
+  Trash2,
+  UserRound,
+} from "lucide-react";
 
 import { useAuthDialog } from "@/components/auth-dialog";
 import { ProfileEditor } from "@/components/profile-editor";
@@ -109,22 +117,28 @@ export function AccountMenu() {
             <CircleHelp className="size-4" />
             サポート
           </Link>
+          <Link
+            href="/account/settings"
+            role="menuitem"
+            className="flex items-center gap-2 rounded-md px-2.5 py-2 text-sm hover:bg-muted"
+            onClick={() => setOpen(false)}
+          >
+            <Pencil className="size-4" />
+            設定
+          </Link>
+          <Link
+            href="/account/delete"
+            role="menuitem"
+            className="flex items-center gap-2 rounded-md px-2.5 py-2 text-sm text-destructive hover:bg-muted"
+            onClick={() => setOpen(false)}
+          >
+            <Trash2 className="size-4" />
+            アカウントを削除
+          </Link>
           <button
             type="button"
             role="menuitem"
             className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm hover:bg-muted"
-            onClick={() => {
-              setOpen(false);
-              setEditorOpen(true);
-            }}
-          >
-            <Pencil className="size-4" />
-            プロフィールを編集
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-destructive hover:bg-muted"
             onClick={() => {
               setOpen(false);
               void signOut().then(() => router.push("/"));
