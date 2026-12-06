@@ -1,11 +1,9 @@
-"use client";
+use client";
 
-import { useState } from "react";
 import { Bell, Settings2 } from "lucide-react";
 import Link from "next/link";
 
 import { FollowButton } from "@/components/follow-button";
-import { ProfileEditor } from "@/components/profile-editor";
 import { UserAvatar } from "@/components/user-avatar";
 import { useSocial } from "@/components/social-provider";
 import type { UserProfile } from "@/lib/social";
@@ -17,9 +15,6 @@ export function MypageMobileHeader({
   title?: string;
   isSelf: boolean;
 }) {
-  const [editorOpen, setEditorOpen] = useState(false);
-  const { currentUser } = useSocial();
-
   return (
     <>
       <header className="sticky top-0 z-40 bg-primary pt-[env(safe-area-inset-top)] md:hidden">
@@ -37,21 +32,17 @@ export function MypageMobileHeader({
               <Bell className="size-[18px]" strokeWidth={2.25} />
             </Link>
             {isSelf ? (
-              <button
-                type="button"
+              <Link
+                href="/account/settings"
                 className="flex size-9 items-center justify-center rounded-lg text-foreground"
                 aria-label="設定"
-                onClick={() => setEditorOpen(true)}
               >
                 <Settings2 className="size-[18px]" strokeWidth={2.25} />
-              </button>
+              </Link>
             ) : null}
           </div>
         </div>
       </header>
-      {isSelf && currentUser ? (
-        <ProfileEditor open={editorOpen} onOpenChange={setEditorOpen} />
-      ) : null}
     </>
   );
 }
