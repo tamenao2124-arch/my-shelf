@@ -1,4 +1,4 @@
-"use client";
+use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -56,9 +56,14 @@ export function ProfileHeader({
           </div>
         </div>
         {isSelf ? (
-          <Button variant="outline" onClick={() => setEditorOpen(true)}>
-            プロフィールを編集
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setEditorOpen(true)}>
+              プロフィールを編集
+            </Button>
+            <Button nativeButton={false} variant="ghost" render={<Link href="/account/settings" />}>
+              設定
+            </Button>
+          </div>
         ) : (
           <FollowButton userId={user.id} />
         )}
