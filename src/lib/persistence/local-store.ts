@@ -265,7 +265,60 @@ export async function localSignOut() {
     writeDocument(document);
   });
 }
+export async function localDeleteAccount(userId: string, password: string) {
+  const document = await loadLocalDocument();
+  const account = document.accounts.find((entry) => entry.id === userId);
+  if (!account) {
+    throw new Error("アカウントが見つかりません。");
+  }
+  const passwordHash = await hashSecret(password, account.salt);
+  if (passwordHash !== account.passwordHash) {
+    throw new Error("パスワードが正しくありません。");
+  }
 
+  const postIds = new Set(
+    document.snapshot.posts
+      .filter((post) => post.userId === userId)
+      .map((post) => post.id)
+  );
+  const likes = { ...document.snapshot.likes };
+  const comments = { ...document.snapshot.comments };
+  for (const postId of postIds) {
+    delete likes[postId];
+    delete comments[postId];
+  }
+
+  document.accounts = document.accounts.filter((entry) => entry.id !== userId);
+  document.snapshot.users = document.snapshot.users.filter(
+    (user) => user.id !== userId
+  );
+  document.snapshot.shelves = Object.fromEntries(
+    Object.entries(document.snapshot.shelves).filter(([id]) => id !== userId)
+  );
+  document.snapshot.following = Object.fromEntries(
+    Object.entries(document.snapshot.following)
+      .filter(([followerId]) => followerId !== userId)
+      .map(([followerId, ids]) => [
+        followerId,
+        ids.filter((id) => id !== userId),
+      ])
+  );
+  delete document.snapshot.shelves[userId];
+  document.snapshot.posts = document.snapshot.posts.filter(
+    (post) => post.userId !== userId
+  );
+  for (const [postId, likedBy] of Object.entries(likes)) {
+    likes[postId] = likedBy.filter((id) => id !== userId);
+  }
+  for (const [postId, list] of Object.entries(comments)) {
+    comments[postId] = list.filter((comment) => comment.userId !== userId);
+  }
+  document.snapshot.likes = likes;
+  document.snapshot.comments = comments;
+  document.sessionUserId = null;
+
+  writeDocument(document);
+}
 export async function saveLocalSnapshot(
   snapshot: SocialSnapshot,
   sessionUserId: string | null
