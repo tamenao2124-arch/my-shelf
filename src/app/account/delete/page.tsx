@@ -1,4 +1,4 @@
-"use client";
+use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,7 +18,6 @@ export default function DeleteAccountPage() {
   const [step, setStep] = useState<1 | 2>(1);
   const [understood, setUnderstood] = useState(false);
   const [password, setPassword] = useState("");
-  const [confirmPhrase, setConfirmPhrase] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -53,7 +52,7 @@ export default function DeleteAccountPage() {
     setError("");
     setBusy(true);
     try {
-      await deleteAccount({ password, confirmPhrase });
+      await deleteAccount({ password, confirmPhrase: "削除" });
       router.replace("/login?accountDeleted=1");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "削除に失敗しました。");
@@ -63,7 +62,7 @@ export default function DeleteAccountPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-8 pb-28 md:pb-16">
+    <main className="relative z-10 mx-auto flex w-full max-w-lg flex-1 flex-col bg-[#fffdf5] px-4 pt-8 pb-10 md:pb-16">
       <p className="text-xs font-semibold tracking-[0.22em] text-foreground/55 uppercase">
         Account
       </p>
@@ -99,7 +98,7 @@ export default function DeleteAccountPage() {
             <p className="leading-relaxed text-foreground">{WARNING}</p>
           </section>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-foreground/12 p-3 text-sm">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-foreground/12 bg-white p-3 text-sm">
             <input
               type="checkbox"
               className="mt-1 size-4 shrink-0 accent-destructive"
@@ -107,7 +106,9 @@ export default function DeleteAccountPage() {
               onChange={(event) => setUnderstood(event.target.checked)}
               disabled={busy}
             />
-            <span>上記の内容を理解し、アカウントを完全に削除します</span>
+            <span className="min-w-0 flex-1 leading-relaxed">
+              上記の内容を理解し、アカウントを完全に削除します
+            </span>
           </label>
 
           <div className="space-y-2">
@@ -118,20 +119,6 @@ export default function DeleteAccountPage() {
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              disabled={busy}
-              required
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="delete-confirm">
-              確認のため <strong className="font-semibold">削除</strong> と入力
-            </Label>
-            <Input
-              id="delete-confirm"
-              type="text"
-              autoComplete="off"
-              value={confirmPhrase}
-              onChange={(event) => setConfirmPhrase(event.target.value)}
               disabled={busy}
               required
             />
