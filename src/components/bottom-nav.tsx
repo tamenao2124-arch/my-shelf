@@ -45,6 +45,10 @@ export function BottomNav() {
     },
   ] as const;
 
+  if (pathname.startsWith("/account")) {
+    return null;
+  }
+
   return (
     <nav
       aria-label="スマホメニュー"
